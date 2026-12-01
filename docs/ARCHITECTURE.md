@@ -54,37 +54,37 @@ The System Context Diagram illustrates how external actors and enterprise system
 ```mermaid
 flowchart TB
     subgraph Users ["Enterprise Human Actors"]
-        SOC["Tier-2 / Tier-3 SOC Analyst<br/>(Incident Triage & Containment)"]
-        IAM["Staff IAM Security Engineer<br/>(Catalog & Policy Governance)"]
-        SRE["Platform / Lead SRE<br/>(Uptime & Blast-Radius Governance)"]
+        SOC["0. Tier-2 / Tier-3 SOC Analyst<br/>(Incident Triage &amp; Containment)"]
+        IAM["1. Staff IAM Security Engineer<br/>(Catalog &amp; Policy Governance)"]
+        SRE["2. Platform / Lead SRE<br/>(Uptime &amp; Blast-Radius Governance)"]
     end
 
     subgraph Agents ["Autonomous AI Clients"]
-        MCPAgent["MCP Client Agent<br/>(Claude Desktop / Cursor / Antigravity IDE)"]
-        SIEM["Enterprise SIEM / SOAR<br/>(Automated Alert Forwarder)"]
+        MCPAgent["3. MCP Client Agent<br/>(Claude Desktop / Cursor / Antigravity IDE)"]
+        SIEM["4. Enterprise SIEM / SOAR<br/>(Automated Alert Forwarder)"]
     end
 
     subgraph SentinelSystem ["secops-identity-sentinel Boundary"]
-        Sentinel["Autonomous SecOps & Identity Sentinel<br/>(Python 3.13 / FastAPI / SQLite WAL)<br/>[System Under Design]"]
+        Sentinel["5. Autonomous SecOps &amp; Identity Sentinel<br/>(Python 3.13 / FastAPI / SQLite WAL)<br/>[System Under Design]"]
     end
 
-    subgraph ExternalServices ["External Cloud Services & Model Providers"]
-        IdP["Identity Providers & Audit Streams<br/>(AWS CloudTrail / GCP Cloud Identity / Okta)"]
-        GeminiAPI["Google Gemini AI Platform<br/>(Gemini 3.8 Flash High API)"]
-        OpenRouterAPI["OpenRouter AI Gateway<br/>(Qwen 2.5 Coder 32B Fallback API)"]
-        CloudAPIs["Cloud Provider Execution APIs<br/>(AWS IAM / GCP Cloud CLI / IdP APIs)"]
+    subgraph ExternalServices ["External Cloud Services &amp; Model Providers"]
+        IdP["6. Identity Providers &amp; Audit Streams<br/>(AWS CloudTrail / GCP Cloud Identity / Okta)"]
+        GeminiAPI["7. Google Gemini AI Platform<br/>(Gemini 3.8 Flash High API)"]
+        OpenRouterAPI["8. OpenRouter AI Gateway<br/>(Qwen 2.5 Coder 32B Fallback API)"]
+        CloudAPIs["9. Cloud Provider Execution APIs<br/>(AWS IAM / GCP Cloud CLI / IdP APIs)"]
     end
 
-    SOC -->|"CLI Audit & Quarantine Review"| Sentinel
-    IAM -->|"Identity Catalog & Policy Audit"| Sentinel
-    SRE -->|"Health Probes & WAL Checkpoints"| Sentinel
-    MCPAgent -->|"stdio JSON-RPC / secops://"| Sentinel
-    SIEM -->|"POST /v1/messages (SSE)"| Sentinel
+    SOC -->|"0. CLI Audit &amp; Quarantine Review"| Sentinel
+    IAM -->|"1. Identity Catalog &amp; Policy Audit"| Sentinel
+    SRE -->|"2. Health Probes &amp; WAL Checkpoints"| Sentinel
+    MCPAgent -->|"3. stdio JSON-RPC / secops://"| Sentinel
+    SIEM -->|"4. POST /v1/messages (SSE)"| Sentinel
 
-    IdP -->|"Batch Telemetry & Webhook Events"| Sentinel
-    Sentinel -->|"Tier 1: Dynamic Thinking Triage"| GeminiAPI
-    Sentinel -->|"Tier 2: Fallback Reasoning"| OpenRouterAPI
-    Sentinel -->|"Deterministic Signed Execution"| CloudAPIs
+    IdP -->|"5. Batch Telemetry &amp; Webhook Events"| Sentinel
+    Sentinel -->|"6. Tier 1: Dynamic Thinking Triage"| GeminiAPI
+    Sentinel -->|"7. Tier 2: Fallback Reasoning"| OpenRouterAPI
+    Sentinel -->|"8. Deterministic Signed Execution"| CloudAPIs
 ```
 
 ---
@@ -95,23 +95,23 @@ The Container Diagram illustrates the high-level runtime components inside the s
 ```mermaid
 flowchart TB
     subgraph Container ["Docker Container: python:3.13-slim (UID 10001, 2048MB RAM)"]
-        subgraph Gateway ["Transport & Gateway Layer"]
-            FastAPIServer["FastAPI Gateway (Uvicorn)<br/>- /v1/sse (Persistent Stream)<br/>- /v1/messages (JSON-RPC Ingestion)<br/>- /v1/health & /ready Probes<br/>- 10MB Streaming Body Filter"]
-            StdioServer["stdio JSON-RPC Loop<br/>- Raw Byte Buffer (\n delimiter)<br/>- 10MB Frame Cap (-32600)<br/>- protocolVersion: 2024-11-05"]
+        subgraph Gateway ["Transport &amp; Gateway Layer"]
+            FastAPIServer["0. FastAPI Gateway (Uvicorn)<br/>- /v1/sse (Persistent Stream)<br/>- /v1/messages (JSON-RPC Ingestion)<br/>- /v1/health &amp; /ready Probes<br/>- 10MB Streaming Body Filter"]
+            StdioServer["1. stdio JSON-RPC Loop<br/>- Raw Byte Buffer (\n delimiter)<br/>- 10MB Frame Cap (-32600)<br/>- protocolVersion: 2024-11-05"]
         end
 
         subgraph CoreEngine ["SecOps Core Orchestrator"]
-            AuthFilter["Timing-Safe Auth & Query Filter<br/>(hmac.compare_digest / SensitiveQueryParamFilter)"]
-            Compactor["Telemetry Ingestion & Compactor<br/>(<untrusted_telemetry_data> Sandbox, < 4000 tokens)"]
-            Reasoner["Multi-Tier Reasoner Cascade<br/>(Tier 1 Gemini -> Tier 2 OpenRouter -> Tier 3 Rules)"]
-            Guardrails["Deterministic Guardrail Engine<br/>- ActionType Enum Verification<br/>- Unconditional Template Overwriting<br/>- Break-Glass & CIDR Floor Verification"]
-            Signer["Cryptographic Sealer<br/>(HMAC-SHA256, SHA-256 Digest, 300s TTL)"]
+            AuthFilter["2. Timing-Safe Auth &amp; Query Filter<br/>(hmac.compare_digest / SensitiveQueryParamFilter)"]
+            Compactor["3. Telemetry Ingestion &amp; Compactor<br/>(&lt;untrusted_telemetry_data&gt; Sandbox, &lt; 4000 tokens)"]
+            Reasoner["4. Multi-Tier Reasoner Cascade<br/>(Tier 1 Gemini -&gt; Tier 2 OpenRouter -&gt; Tier 3 Rules)"]
+            Guardrails["5. Deterministic Guardrail Engine<br/>- ActionType Enum Verification<br/>- Unconditional Template Overwriting<br/>- Break-Glass &amp; CIDR Floor Verification"]
+            Signer["6. Cryptographic Sealer<br/>(HMAC-SHA256, SHA-256 Digest, 300s TTL)"]
         end
 
-        subgraph StorageLayer ["Persistence & Ledger Layer"]
-            FileLockWriter["Write Mutex: filelock.FileLock<br/>(asyncio.to_thread offloaded writes)"]
-            SQLiteDB[("SQLite Database (WAL Mode)<br/>data/secops_ledger.db<br/>- MVCC Read Bypass<br/>- PRAGMA user_version migrations")]
-            JSONLLedger[("Rotated JSONL Storage<br/>audit_logs/audit-YYYY-MM-DD.jsonl<br/>(50MB/file, 30-day retention)")]
+        subgraph StorageLayer ["Persistence &amp; Ledger Layer"]
+            FileLockWriter["7. Write Mutex: filelock.FileLock<br/>(asyncio.to_thread offloaded writes)"]
+            SQLiteDB[("8. SQLite Database (WAL Mode)<br/>data/secops_ledger.db<br/>- MVCC Read Bypass<br/>- PRAGMA user_version migrations")]
+            JSONLLedger[("9. Rotated JSONL Storage<br/>audit_logs/audit-YYYY-MM-DD.jsonl<br/>(50MB/file, 30-day retention)")]
         end
     end
 
@@ -124,7 +124,7 @@ flowchart TB
     Signer --> FileLockWriter
     FileLockWriter --> SQLiteDB
     FileLockWriter --> JSONLLedger
-    FastAPIServer -.->|"Lock-Free MVCC Read"| SQLiteDB
+    FastAPIServer -.->|"10. Lock-Free MVCC Read"| SQLiteDB
 ```
 
 ---
@@ -134,73 +134,73 @@ The Component Diagram details the internal module structure under `src/secops_id
 
 ```mermaid
 flowchart TB
-    subgraph CLIModule ["CLI & Entrypoint"]
-        CLI["cli.py<br/>(secops-identity-sentinel)"]
+    subgraph CLIModule ["CLI &amp; Entrypoint"]
+        CLI["0. cli.py<br/>(secops-identity-sentinel)"]
     end
 
     subgraph ConfigModule ["Configuration"]
-        Config["config.py<br/>(Pydantic Settings, Secrets, Ceilings)"]
+        Config["1. config.py<br/>(Pydantic Settings, Secrets, Ceilings)"]
     end
 
     subgraph TransportModule ["Transport Subsystem (mcp/)"]
-        MCPServer["mcp/server.py<br/>(Protocol Handler)"]
-        FastAPIRoutes["mcp/routes.py<br/>(SSE & HTTP Endpoints)"]
-        AuthMiddleware["mcp/auth.py<br/>(Timing-Safe Token Verifier)"]
+        StdioTransport["2. mcp/stdio.py<br/>(Line-Delimited JSON-RPC 2.0)"]
+        SSERoutes["3. mcp/sse.py<br/>(FastAPI /v1/sse &amp; /v1/messages)"]
+        AuthMiddleware["4. mcp/auth.py<br/>(Timing-Safe Token Verifier)"]
     end
 
     subgraph ModelsModule ["Data Contracts (models/)"]
-        TelemetryModels["models/telemetry.py<br/>(IdentityTelemetryEvent, Batch)"]
-        ActionModels["models/actions.py<br/>(ActionType, ExecutionPayload)"]
-        PlanModels["models/plan.py<br/>(SignedRemediationPlan)"]
+        TelemetryModels["5. models/telemetry.py<br/>(IdentityTelemetryEvent, Batch)"]
+        ActionModels["6. models/actions.py<br/>(ActionType, ExecutionPayload)"]
+        PlanModels["7. models/plan.py<br/>(SignedRemediationPlan)"]
     end
 
     subgraph ReasoningModule ["Cognitive Triage (reasoner/)"]
-        ReasonerEngine["reasoner/engine.py<br/>(Multi-Tier Cascade Orchestrator)"]
-        GeminiClient["reasoner/gemini.py<br/>(Gemini 3.8 Flash High + responseSchema)"]
-        OpenRouterClient["reasoner/openrouter.py<br/>(Qwen 2.5 Fallback + think stripping)"]
+        CascadeRelay["8. reasoner/cascade.py<br/>(MultiModelCascadeRelay Orchestrator)"]
+        GeminiClient["9. reasoner/client.py<br/>(Gemini 3.8 Flash High + responseSchema)"]
+        OpenRouterClient["10. reasoner/openrouter.py<br/>(Qwen 2.5 Fallback + think stripping)"]
     end
 
-    subgraph GuardrailModule ["Safety & Determinism (guardrails/)"]
-        Quarantine["guardrails/quarantine.py<br/>(ActionType & Break-Glass Gate)"]
-        Rollback["guardrails/rollback.py<br/>(Deterministic Template Overwriter)"]
-        Signing["guardrails/signing.py<br/>(HMAC-SHA256 Canonical Signer)"]
+    subgraph GuardrailModule ["Safety &amp; Determinism (guardrails/)"]
+        GuardrailEngineNode["11. guardrails/engine.py<br/>(GuardrailEngine Allowlist &amp; Break-Glass Gate)"]
+        Rollback["12. guardrails/rollback.py<br/>(Deterministic Template Overwriter)"]
+        Signing["13. guardrails/signing.py<br/>(HMAC-SHA256 Canonical Signer)"]
     end
 
     subgraph HeuristicModule ["Offline Safety Floors (heuristics/)"]
-        HeuristicsEngine["heuristics/engine.py<br/>(Impossible Travel & Token Velocity)"]
-        CIDRValidator["heuristics/cidr.py<br/>(Host-Bit Stripper & Prefix Floor)"]
+        HeuristicsEngine["14. heuristics/engine.py<br/>(DeterministicHeuristicsEngine)"]
+        CIDRValidator["15. heuristics/blast_radius_rules.py<br/>(Host-Bit Stripper &amp; Prefix Floor)"]
     end
 
     subgraph LedgerModule ["Persistence Subsystem (ledger/)"]
-        DBManager["ledger/db.py<br/>(SQLite WAL, MVCC SELECTs, Migrations)"]
-        JSONLLogger["ledger/jsonl.py<br/>(Rotated JSONL Writer)"]
+        DBManager["16. ledger/db.py<br/>(LedgerDatabase WAL, MVCC SELECTs, Migrations)"]
+        JSONLLogger["17. ledger/audit_logger.py<br/>(JSONLAuditLogger Rotated Writer)"]
     end
 
     subgraph ObsModule ["Observability"]
-        Telemetry["observability.py<br/>(OpenTelemetry, Metrics, Secret Filter)"]
+        Telemetry["18. observability.py<br/>(OpenTelemetry, Metrics, Secret Filter)"]
     end
 
     CLI --> Config
-    CLI --> MCPServer
-    CLI --> FastAPIRoutes
-    FastAPIRoutes --> AuthMiddleware
-    FastAPIRoutes --> ReasonerEngine
-    MCPServer --> ReasonerEngine
+    CLI --> StdioTransport
+    CLI --> SSERoutes
+    SSERoutes --> AuthMiddleware
+    SSERoutes --> CascadeRelay
+    StdioTransport --> CascadeRelay
 
-    ReasonerEngine --> GeminiClient
-    ReasonerEngine --> OpenRouterClient
-    ReasonerEngine --> HeuristicsEngine
+    CascadeRelay --> GeminiClient
+    CascadeRelay --> OpenRouterClient
+    CascadeRelay --> HeuristicsEngine
 
-    ReasonerEngine --> Quarantine
-    Quarantine --> CIDRValidator
-    Quarantine --> Rollback
+    CascadeRelay --> GuardrailEngineNode
+    GuardrailEngineNode --> CIDRValidator
+    GuardrailEngineNode --> Rollback
     Rollback --> Signing
     Signing --> DBManager
     Signing --> JSONLLogger
 
     DBManager --> Config
-    ReasonerEngine --> Telemetry
-    Quarantine --> Telemetry
+    CascadeRelay --> Telemetry
+    GuardrailEngineNode --> Telemetry
 ```
 
 ---
@@ -212,48 +212,47 @@ This sequence diagram shows the complete lifecycle of an incoming telemetry batc
 
 ```mermaid
 sequenceDiagram
-    autonumber
     actor Client as MCP Client / SIEM Gateway
-    participant Gateway as FastAPI / SSE Transport
-    participant Compactor as Telemetry Compactor
-    participant Reasoner as Multi-Tier Reasoner (Tier 1)
-    participant Guardrail as Guardrail Engine
-    participant Overwriter as Execution Template Overwriter
-    participant Signer as Cryptographic Signer
-    participant Ledger as SQLite WAL Ledger
+    participant Gateway as FastAPI / SSE Transport (mcp/sse.py)
+    participant Compactor as Telemetry Compactor (reasoner/ingestion.py)
+    participant Reasoner as MultiModelCascadeRelay (reasoner/cascade.py)
+    participant Guardrail as GuardrailEngine (guardrails/engine.py)
+    participant Overwriter as Execution Template Overwriter (guardrails/rollback.py)
+    participant Signer as Cryptographic Signer (guardrails/signing.py)
+    participant Ledger as SQLite WAL Ledger (ledger/db.py)
 
-    Client->>Gateway: POST /v1/messages (50 raw identity events)
-    Note over Gateway: Enforce 10MB Content-Length & Stream Byte Cap
-    Gateway->>Gateway: Timing-Safe Auth Check (hmac.compare_digest)
-    Gateway->>Compactor: Raw Telemetry Events
-    Compactor->>Compactor: Neutralize XML tags & Truncate Strings
-    Compactor->>Compactor: Wrap inside <untrusted_telemetry_data> (< 4000 tokens)
-    Compactor->>Reasoner: Compacted Telemetry Batch
+    Client->>Gateway: 0. POST /v1/messages (50 raw identity events)
+    Note over Gateway: Enforce 10MB Content-Length &amp; Stream Byte Cap
+    Gateway->>Gateway: 1. Timing-Safe Auth Check (hmac.compare_digest)
+    Gateway->>Compactor: 2. Raw Telemetry Events
+    Compactor->>Compactor: 3. Neutralize XML tags &amp; Truncate Strings
+    Compactor->>Compactor: 4. Wrap inside &lt;untrusted_telemetry_data&gt; (&lt; 4000 tokens)
+    Compactor->>Reasoner: 5. Compacted Telemetry Batch
     
-    Reasoner->>Reasoner: Call Gemini 3.8 Flash High (thinkingBudget=2048)
+    Reasoner->>Reasoner: 6. Call Gemini 3.8 Flash High (thinkingBudget=2048)
     Note over Reasoner: Output strictly constrained via clean_gemini_schema
-    Reasoner-->>Guardrail: Proposed Action (ActionType, Target, Safety Risk 1-5)
+    Reasoner-->>Guardrail: 7. Proposed Action (ActionType, Target, Safety Risk 1-5)
 
-    Guardrail->>Guardrail: Validate ActionType against 7-verb allowlist
+    Guardrail->>Guardrail: 8. Validate ActionType against 7-verb allowlist
     alt Unallowlisted Action Verb
-        Guardrail-->>Signer: Quarantine (INVALID_ACTION_ENUM_TYPE)
+        Guardrail-->>Signer: 9a. Quarantine (INVALID_ACTION_ENUM_TYPE)
     else Allowlisted Verb
-        Guardrail->>Guardrail: Check Break-Glass & CIDR Blast-Radius Floors
+        Guardrail->>Guardrail: 9b. Check Break-Glass &amp; CIDR Blast-Radius Floors
         alt Break-Glass or Broad CIDR
-            Guardrail-->>Signer: Quarantine (PROTECTED_BREAK_GLASS / INVALID_CIDR)
+            Guardrail-->>Signer: 10a. Quarantine (PROTECTED_BREAK_GLASS_IDENTITY / PROTECTED_INFRASTRUCTURE_SUBNET)
         else Safety Floors Passed
-            Guardrail->>Overwriter: Intercept Proposed Action
+            Guardrail->>Overwriter: 10b. Intercept Proposed Action
             Note over Overwriter: Unconditionally overwrite cli_command, iam_policy, rollback
-            Overwriter-->>Signer: Deterministic Execution Payload Envelope
+            Overwriter-->>Signer: 11. Deterministic Execution Payload Envelope
         end
     end
 
-    Signer->>Signer: Canonical JSON Serialize (sort_keys=True, separators=(',', ':'))
-    Signer->>Signer: Compute SHA-256 digest & HMAC-SHA256 signature (300s TTL)
-    Signer->>Ledger: Write Mutex (asyncio.to_thread via filelock)
-    Ledger-->>Signer: Event Persisted (plan_id / idempotency_key)
-    Signer-->>Gateway: SignedRemediationPlan
-    Gateway-->>Client: 200 OK / SSE Event Streamed (< 3,500ms p99)
+    Signer->>Signer: 12. Canonical JSON Serialize (sort_keys=True, separators=(',', ':'))
+    Signer->>Signer: 13. Compute SHA-256 digest &amp; HMAC-SHA256 signature (300s TTL)
+    Signer->>Ledger: 14. Write Mutex (asyncio.to_thread via filelock)
+    Ledger-->>Signer: 15. Event Persisted (plan_id / idempotency_key)
+    Signer-->>Gateway: 16. SignedRemediationPlan
+    Gateway-->>Client: 17. 200 OK / SSE Event Streamed (&lt; 3,500ms p99)
 ```
 
 ---
@@ -263,45 +262,44 @@ This sequence diagram shows the total exception cascade ensuring 100% triage eva
 
 ```mermaid
 sequenceDiagram
-    autonumber
-    participant Engine as Reasoner Cascade Orchestrator
-    participant Watchdog as RAM Watchdog & Budget Breaker
-    participant Tier1 as Tier 1: Gemini 3.8 Flash High
-    participant Tier2 as Tier 2: OpenRouter Qwen 2.5
-    participant Tier3 as Tier 3: Deterministic SRE Heuristics
-    participant Guardrail as Guardrail Engine
+    participant Engine as MultiModelCascadeRelay (reasoner/cascade.py)
+    participant Watchdog as RAMWatchdog &amp; UsageTracker
+    participant Tier1 as Tier 1: Gemini 3.8 Flash High (reasoner/client.py)
+    participant Tier2 as Tier 2: OpenRouter Qwen 2.5 (reasoner/openrouter.py)
+    participant Tier3 as Tier 3: DeterministicHeuristicsEngine (heuristics/engine.py)
+    participant Guardrail as GuardrailEngine (guardrails/engine.py)
 
-    Engine->>Watchdog: Pre-Flight Check (Memory < 1750MB, Budget < $10.00)
-    alt Budget Breached or RAM > 1750MB
-        Watchdog-->>Engine: Trip Circuit Breaker / Watchdog Alert
-        Engine->>Tier3: Direct Routing to Offline Heuristics
+    Engine->>Watchdog: 0. Pre-Flight Check (Memory &lt; 1750MB, Budget &lt; $10.00)
+    alt Budget Breached or RAM &gt; 1750MB
+        Watchdog-->>Engine: 1a. Trip Circuit Breaker / Watchdog Alert
+        Engine->>Tier3: 2a. Direct Routing to Offline Heuristics
     else Pre-Flight Passed
-        Engine->>Tier1: Generate Triage (thinkingBudget=2048)
-        alt Tier 1 Success (p99 < 3,500ms)
-            Tier1-->>Engine: Structured JSON Response
+        Engine->>Tier1: 1b. Generate Triage (thinkingBudget=2048)
+        alt Tier 1 Success (p99 &lt; 3,500ms)
+            Tier1-->>Engine: 2b. Structured JSON Response
         else Tier 1 Failure (HTTP 429/503, Timeout, Protobuf Parse Error)
-            Tier1--xEngine: Exception Intercepted
+            Tier1--xEngine: 2c. Exception Intercepted
             Note over Engine: Record OpenTelemetry span: tier1_gemini_fallback
-            Engine->>Tier2: Fallback Request to OpenRouter
+            Engine->>Tier2: 3. Fallback Request to OpenRouter
             alt Tier 2 Success
-                Tier2-->>Engine: Raw Text with <think>...</think>
-                Engine->>Engine: Strip <think> tags & Markdown Fences
+                Tier2-->>Engine: 4a. Raw Text with &lt;think&gt;...&lt;/think&gt;
+                Engine->>Engine: 5a. Strip &lt;think&gt; tags &amp; Markdown Fences
             else Tier 2 Failure (Timeout, HTTP Error, Invalid JSON)
-                Tier2--xEngine: Exception Intercepted
+                Tier2--xEngine: 4b. Exception Intercepted
                 Note over Engine: Record OpenTelemetry span: tier2_openrouter_fallback
-                Engine->>Tier3: Cascade to Offline Deterministic Heuristics
+                Engine->>Tier3: 5b. Cascade to Offline Deterministic Heuristics
             end
         end
     end
 
     alt Tier 3 Active
-        Tier3->>Tier3: Compute Haversine Geo-Velocity (> 900 km/h)
-        Tier3->>Tier3: Compute Token Velocity (> 15 calls/min)
-        Tier3->>Tier3: Cross-reference config/identity_catalog.json
-        Tier3-->>Engine: Deterministic Heuristic Plan (Zero Network Calls)
+        Tier3->>Tier3: 6. Compute Haversine Geo-Velocity (&gt; 900 km/h)
+        Tier3->>Tier3: 7. Compute Token Velocity (&gt; 15 calls/min)
+        Tier3->>Tier3: 8. Cross-reference config/identity_catalog.json
+        Tier3-->>Engine: 9. Deterministic Heuristic Plan (Zero Network Calls)
     end
 
-    Engine->>Guardrail: Forward Validated Incident Assessment
+    Engine->>Guardrail: 10. Forward Validated Incident Assessment
 ```
 
 ---
@@ -313,32 +311,32 @@ To prevent writer starvation, WAL bloat, and event-loop blocking inside the Fast
 ```mermaid
 flowchart LR
     subgraph ClientThreads ["Concurrent Client Requests"]
-        Reader1["Client 1: GET /v1/health"]
-        Reader2["Client 2: GET /sse (Audit Stream)"]
-        Reader3["Client 3: Query Ledger Tool"]
-        Writer1["Client 4: Ingest Incident Batch"]
-        Writer2["Client 5: Emergency Rollback"]
+        Reader1["0. Client 1: GET /v1/health"]
+        Reader2["1. Client 2: GET /v1/sse (Audit Stream)"]
+        Reader3["2. Client 3: Query Ledger Tool"]
+        Writer1["3. Client 4: Ingest Incident Batch"]
+        Writer2["4. Client 5: Emergency Rollback"]
     end
 
-    subgraph ConcurrencyLayer ["Concurrency & Locking Layer"]
-        LockMutex["Cross-Platform Write Mutex<br/>filelock.FileLock<br/>(timeout = 10.0s)"]
-        AsyncWorker["Worker Thread Pool<br/>asyncio.to_thread()"]
-        MVCC["SQLite WAL Engine<br/>PRAGMA journal_mode = WAL;<br/>PRAGMA busy_timeout = 5000;"]
+    subgraph ConcurrencyLayer ["Concurrency &amp; Locking Layer"]
+        LockMutex["5. Cross-Platform Write Mutex<br/>filelock.FileLock<br/>(timeout = 10.0s)"]
+        AsyncWorker["6. Worker Thread Pool<br/>asyncio.to_thread()"]
+        MVCC["7. SQLite WAL Engine<br/>PRAGMA journal_mode = WAL;<br/>PRAGMA busy_timeout = 5000;"]
     end
 
     subgraph Storage ["On-Disk Storage"]
-        DBFile[("Main Database File<br/>data/secops_ledger.db")]
-        WALFile[("WAL Index File<br/>data/secops_ledger.db-wal<br/>(Truncate if > 50MB)")]
+        DBFile[("8. Main Database File<br/>data/secops_ledger.db")]
+        WALFile[("9. WAL Index File<br/>data/secops_ledger.db-wal<br/>(Truncate if &gt; 50MB)")]
     end
 
-    Reader1 -.->|"Direct Non-Blocking SELECT (Zero Lock)"| MVCC
-    Reader2 -.->|"Direct Non-Blocking SELECT (Zero Lock)"| MVCC
-    Reader3 -.->|"Direct Non-Blocking SELECT (Zero Lock)"| MVCC
+    Reader1 -.->|"0. Direct Non-Blocking SELECT (Zero Lock)"| MVCC
+    Reader2 -.->|"1. Direct Non-Blocking SELECT (Zero Lock)"| MVCC
+    Reader3 -.->|"2. Direct Non-Blocking SELECT (Zero Lock)"| MVCC
 
-    Writer1 -->|"Async Dispatch"| AsyncWorker
-    Writer2 -->|"Async Dispatch"| AsyncWorker
-    AsyncWorker -->|"Acquire Exclusive Lock"| LockMutex
-    LockMutex -->|"Exclusive INSERT / UPDATE / CHECKPOINT"| MVCC
+    Writer1 -->|"3. Async Dispatch"| AsyncWorker
+    Writer2 -->|"4. Async Dispatch"| AsyncWorker
+    AsyncWorker -->|"5. Acquire Exclusive Lock"| LockMutex
+    LockMutex -->|"6. Exclusive INSERT / UPDATE / CHECKPOINT"| MVCC
 
     MVCC --> DBFile
     MVCC --> WALFile

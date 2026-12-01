@@ -21,7 +21,7 @@ Every phase in this blueprint must satisfy the following **Definition of Done (D
 5. **Cryptographic Payload Integrity & Strict Canonical Serialization:** All remediation plans must be cryptographically sealed with a full-payload HMAC-SHA256 signature (`plan_signature`) over canonical JSON generated strictly via `json.dumps(obj, sort_keys=True, separators=(',', ':'), ensure_ascii=False)`. Generic, un-sorted, or non-deterministic serialization methods are strictly prohibited. Authentication endpoints must use constant-time matching (`hmac.compare_digest()`) and fail closed in production when secrets are unconfigured.
 6. **Cloud-Native Deployment Portability & Memory Ceiling:** The system must run within a single non-root Docker container consuming $< 75\text{ MB}$ disk footprint and $< 2048\text{ MB}$ RAM, fully deployable on Standard Enterprise Cloud (AWS / Azure / Kubernetes). Payloads $> 10\text{ MB}$ are rejected before body buffering.
 7. **Continuous Observability & SQLite WAL Lock Isolation:** All operations must be traceable via OpenTelemetry spans, recorded in an append-only, thread-safe SQLite WAL ledger, and monitored across the Four Golden Signals. Cross-platform `filelock.FileLock` operations must strictly wrap WRITE mutations only; all READ queries must completely bypass `filelock` and rely on SQLite native MVCC to eliminate writer starvation and WAL bloat.
-8. **Modular Piece-by-Piece CI/CD Gating & Prompt Registry:** Every module must be built using SOLID industry best practices and pass local + GitHub Actions CI/CD verification gates before advancing to the next checklist item. During Phase 0 and Phase 1 (before application source code is generated under `src/`), static validation syntax analysis runs exclusively on Markdown hyperlinked integrity, schema validation files, and configuration syntax, preventing empty directory tool errors. All modular prompts must be saved in `modular_prompt.md`.
+8. **Modular Piece-by-Piece CI/CD Gating, Prompt Registry & Session Handover:** Every module must be built using SOLID industry best practices and pass local + GitHub Actions CI/CD verification gates before advancing to the next checklist item. During Phase 0 and Phase 1 (before application source code is generated under `src/`), static validation syntax analysis runs exclusively on Markdown hyperlinked integrity, schema validation files, and configuration syntax, preventing empty directory tool errors. All modular prompts must be saved in `modular_prompt.md`. Every session must begin with the **4-Line Pre-Flight Invariant Echo** and conclude with the **5-line Session Handover Block**, the **5-Part Fresh-Session Handoff Prompt**, and an updated **FinOps Token & Cost Ledger** in `docs/AUDIT_REMEDIATION_LOG.md`.
 9. **Anti-Test-Cheating, Verifiable Proof & Anti-Looping Circuit Breaker:** Zero test tampering permitted (no test deletions, weakened assertions, skipped tests, lowered coverage gates, or self-mocking of internal guardrails). Every task completion must provide verbatim terminal output from `pytest` showing pass counts and $\ge 90\%$ coverage. If any verification or build command fails 3 consecutive times on the same module/error, the agent must immediately halt, log the incident in `Blueprint_Debug_Log.md`, and escalate to the human engineer.
 10. **Cross-Platform UTF-8 I/O & LLM Cost Circuit Breakers:** All file read/write operations must explicitly declare `encoding="utf-8"` across all platforms. Ingestion file reads must be bounded by byte/line caps (max 800 lines / 46KB). Active LLM usage is constrained by session token (`MAX_SESSION_TOKEN_BUDGET=500_000`) and cost (`DAILY_API_COST_LIMIT_USD=10.00`) circuit breakers that fail-safe route to Tertiary heuristics upon breach.
 
@@ -32,13 +32,14 @@ Every phase in this blueprint must satisfy the following **Definition of Done (D
 ### Phase 0: [UNIVERSAL CORE] Requirements, Architecture & Navigation Hub
 *Goal: Establish institutional-grade specifications, hyperlinked documentation navigation, and audit baselines before executing codebase changes.*
 
+- [x] **0.0 Phase -1: Hard-Gated Interactive Architect PLAN Mode & Domain Bootstrapper (Mandatory First Action):** Enter Interactive Architect PLAN Mode before creating `src/` or `tests/`, bootstrap the 5 foundational governance artifacts (`GEMINI.md`/`CLAUDE.md`/`.cursorrules`, `Enterprise_Blueprint.md`, `PROJECT_MAP.md`, `modular_prompt.md`, and `docs/URD.md`–`ARCHITECTURE.md`), and enforce the explicit `"APPROVED"` stop gate.
 - [x] **0.1 Forensic Baseline Audit:** Author `Blueprint_Repo_Baseline_AuditReport.md` evaluating the repository across 10 enterprise dimensions with letter grades and technical debt backlog.
 - [x] **0.2 Product Requirements Document:** Author `docs/PRD.md` detailing product vision, personas, functional capabilities (FS-1 to FS-8), edge cases, and KPIs.
 - [x] **0.3 Technical Requirements Document:** Author `docs/TRD.md` specifying JSON-RPC 2.0 contracts, mathematical risk scoring and velocity formulas, Gemini thinking budget payload specs, 10MB payload ceiling, 8192 output token cap, and NFRs.
 - [x] **0.4 Harmonize User Requirements:** Author/update `docs/URD.md` aligning multi-model fallback, dual MCP transports, and persona workflows.
 - [x] **0.5 Harmonize System Architecture:** Author/update `docs/ARCHITECTURE.md` with revised C4 container diagrams, sequence flows, SQLite MVCC read-bypass architecture, and decoupled subsystem boundaries.
 - [x] **0.6 Master Production Backlog:** Maintain `Enterprise_Blueprint.md` as the living engineering roadmap and task checklist.
-- [x] **0.7 Centralized README Navigation Hub:** Overhaul root `README.md` to serve as the master navigation index containing working relative Markdown hyperlinks (`[Title](docs/ARCHITECTURE.md)`) separating core architectural specifications from blueprint audit logs:
+- [x] **0.7 Centralized README Navigation Hub, Executive Cheatsheet & Manual Runbook:** Overhaul root `README.md` (`README_TEMPLATE.md` `v1.3.1` standard: plain-English **"What This Project Does & Why It Matters"** + Enterprise Use Cases table, Annotated Repository Structure, sequential `1a.–1f.` Mermaid diagrams with Traffic-Light Semantic Color-Harmony Guardrail, and verified `pyproject.toml` dependency inventory) separating core architectural specifications from blueprint audit logs, and maintain `CHEATSHEET.md` (screen-share hook, module/symbol table, trade-off defenses, and 12 Principal AI Architect & SecOps Q&As):
   - **Core Specifications (`docs/`):**
     - `docs/URD.md`
     - `docs/PRD.md`
@@ -46,13 +47,16 @@ Every phase in this blueprint must satisfy the following **Definition of Done (D
     - `docs/ARCHITECTURE.md`
     - `docs/Cloud_Deployment_Guide.md`
     - `docs/MONITORING_AND_OBSERVABILITY.md`
+    - `docs/MANUAL_TESTING_GUIDE.md`
   - **Blueprint Audits & Logs:**
     - `README.md`
+    - `CHEATSHEET.md`
     - `BUILD_PROMPTS.md`
     - `Blueprint_Repo_Baseline_AuditReport.md`
     - `Blueprint_Production_Readiness_Report.md`
     - `Blueprint_Debug_Log.md`
     - `PROJECT_MAP.md`
+    - `docs/AUDIT_REMEDIATION_LOG.md`
 - [x] **0.8 Architectural Delta & Loophole Registry:** Maintain `Blueprint_Debug_Log.md` establishing a forensic registry of all architectural edge cases, vulnerability traps, incident resolutions, explicit technical fixes, and CI/CD verification gate impacts.
 - [x] **0.9 Master Repository Architecture Map (`PROJECT_MAP.md`):** Deploy `PROJECT_MAP.md` at repository root establishing a concise (~50–70 line) index mapping every package directory, source module, test file, deployment artifact, and governance document to its single-line responsibility, enabling fresh AI sessions to understand repository structure in a single bounded read.
 - [x] **0.10 Deterministic Build Prompt Playbook (`BUILD_PROMPTS.md`):** Author and maintain `BUILD_PROMPTS.md` at repository root defining 12 copy-pasteable, self-contained prompt blocks (`BUILD-PROMPT-01` through `BUILD-PROMPT-12`) mapping 1:1 to Phases 1–12 of the blueprint, enabling step-by-step reconstruction in fresh VS Code AI sessions without hallucinations or context rot.
@@ -165,6 +169,7 @@ Every phase in this blueprint must satisfy the following **Definition of Done (D
 - [x] **7.3 Code Coverage Reporting:** Enforce automated coverage gates via `pytest --cov=src/secops_identity_sentinel --cov-fail-under=90`.
 - [x] **7.4 Multi-Stage Non-Root Docker Packaging:** Author minimal, secure, non-root `Dockerfile` (< 75MB image size) and `docker-compose.yml` hosting the MCP SSE server with persistent SQLite volume and health probes.
 - [x] **7.5 Container Build & Live Health Probe Verification:** Build Docker image (`secops-identity-sentinel:latest`) and validate live HTTP 200 on `/health` probe within container runtime.
+- [x] **7.6 Manual Testing & Live Data Demo Runbook:** Author `docs/MANUAL_TESTING_GUIDE.md` providing copy-pasteable PowerShell & Bash commands, concrete sample JSON test payloads, expected outputs, and CI-safe placeholder secrets (`local-demo-key` / `local-demo-secret`).
 
 ---
 
@@ -259,22 +264,13 @@ Every phase in this blueprint must satisfy the following **Definition of Done (D
   - Implement the code or schema fix to resolve the edge case.
   - Verify that the test passes and add it permanently to the regression test suite.
 - [x] **12.4 Final Release Sign-Off:** Execute the complete test suite, verify zero open vulnerabilities, and sign off on the production release.
-- [x] **12.5 Post-Build Cross-Document Synchronization & Release Sign-Off:** Audit and synchronize all repository documentation (`README.md` with clear document role descriptions and verified relative links, `docs/ARCHITECTURE.md`, `docs/TRD.md`, `docs/PRD.md`, `docs/URD.md`, `modular_prompt.md`, `PROJECT_MAP.md`, `Blueprint_Production_Readiness_Report.md`, and `Blueprint_Debug_Log.md`) against the shipped codebase, verified test counts, and coverage metrics. Ensure zero broken relative links and zero "TBD" / "Planned" placeholders, and tag release `v1.0.0`.
+- [x] **12.5 Post-Build Cross-Document Synchronization & Release Sign-Off:** Audit and synchronize all repository documentation (`README.md` per `README_TEMPLATE.md` `v1.3.1` with `1a.–1f.` Mermaid diagrams, Repository Structure, and plain-English overview, `CHEATSHEET.md`, `docs/MANUAL_TESTING_GUIDE.md`, `docs/ARCHITECTURE.md`, `docs/TRD.md`, `docs/PRD.md`, `docs/URD.md`, `modular_prompt.md`, `PROJECT_MAP.md`, `docs/AUDIT_REMEDIATION_LOG.md` including the FinOps Token & Cost Ledger, `Blueprint_Production_Readiness_Report.md`, and `Blueprint_Debug_Log.md`) against the shipped codebase, verified test counts, and coverage metrics. Ensure zero broken relative links and zero "TBD" / "Planned" placeholders, emit the 5-line Session Handover Block and 5-Part Fresh-Session Handoff Prompt, and tag release `v1.0.0`.
 
 ---
 
 ## 3. Verification Commands Quick Reference
 
-```
-
----
-
-## Phase 13: Post-Audit Remediation & Production Hardening (R1–R4)
-Tracked in [`docs/AUDIT_REMEDIATION_LOG.md`](docs/AUDIT_REMEDIATION_LOG.md):
-- [x] **R1 (AI Cascade & Live Client Fixes):** Wired `MultiModelCascadeRelay` into `cli.py` (with `--offline`) and `mcp/catalog.py`; fixed Gemini `generationConfig.thinkingConfig` & `thought: true` part filtering; fixed OpenRouter schema instructions & default `qwen/qwen-2.5-coder-32b-instruct`; fixed `mcp/stdio.py` `INTERNAL_ERROR`.
-- [x] **R2 (Guardrail, Signing & Auth Hardening):** Fixed `simulate_remediation_plan` empty-signature bypass; isolated untrusted `idp_claims` & fixed `bool("false")` CIDR bypass; enforced `SAFE_RESOURCE_ID_PATTERN` + `shlex.quote()` in `rollback.py`; fixed non-ASCII `mcp/auth.py` `compare_digest`; enforced prod `MCP_API_KEY`; bounded `PlanIdempotencyRegistry`; hardened `prompt_compiler.py` path check.
-- [x] **R3 (SSE, Ledger, Concurrency & Heuristics):** Fixed SSE `notifications/shutdown` drainage, `session_queues.get()` race, `ContentSizeLimitMiddleware` `response_started` guard, and OTel `shutdown_observability()`; skipped duplicate JSONL writes on replay; added singleton locks; fixed IPv6 `fc00::/7`, `/128` stuffing CIDR, and `.astimezone(UTC)` timezone conversion.
-- [x] **R4 (Supply Chain, Containers & Hygiene):** Generated `requirements.lock`, updated `.github/workflows/ci.yml` lockfile check & Python 3.14 `continue-on-error`, hardened `docker-compose.yml`, updated `deploy/serverless-container.yaml`, and removed temporary root `.db` files.bash
+```bash
 # 0. Single quiet verification chain (recommended for rapid local & CI validation)
 ruff check src/ tests/ && ruff format --check src/ tests/ && mypy src/ && pytest -q --tb=short --cov=src/secops_identity_sentinel --cov-report=term:skip-covered --cov-fail-under=90
 
@@ -317,3 +313,62 @@ Tracked in [`docs/AUDIT_REMEDIATION_LOG.md`](docs/AUDIT_REMEDIATION_LOG.md):
 - [x] **R2 (Guardrail, Signing & Auth Hardening):** Fixed `simulate_remediation_plan` empty-signature bypass; isolated untrusted `idp_claims` & fixed `bool("false")` CIDR bypass; enforced `SAFE_RESOURCE_ID_PATTERN` + `shlex.quote()` in `rollback.py`; fixed non-ASCII `mcp/auth.py` `compare_digest`; enforced prod `MCP_API_KEY`; bounded `PlanIdempotencyRegistry`; hardened `prompt_compiler.py` path check.
 - [x] **R3 (SSE, Ledger, Concurrency & Heuristics):** Fixed SSE `notifications/shutdown` drainage, `session_queues.get()` race, `ContentSizeLimitMiddleware` `response_started` guard, and OTel `shutdown_observability()`; skipped duplicate JSONL writes on replay; added singleton locks; fixed IPv6 `fc00::/7`, `/128` stuffing CIDR, and `.astimezone(UTC)` timezone conversion.
 - [x] **R4 (Supply Chain, Containers & Hygiene):** Generated `requirements.lock`, updated `.github/workflows/ci.yml` lockfile check & Python 3.14 `continue-on-error`, hardened `docker-compose.yml`, updated `deploy/serverless-container.yaml`, and removed temporary root `.db` files.
+
+---
+
+## 4. Blueprint Standard `62e2154` (`v1.3.1`) Architecture & Governance Reference
+
+### 4.1 Verified 46-File Module Layout (`src/secops_identity_sentinel/`)
+
+All 46 Python modules under `src/secops_identity_sentinel/` map cleanly across 7 subsystems (with Phase 2 historical doc aliases noted for traceability):
+
+| Subsystem | Verified Modules (46 Total) | Historical Doc Aliases / Notes |
+|---|---|---|
+| **Package Root (5)** | `__init__.py`, `cli.py`, `compat.py`, `config.py`, `observability.py` | `compat.py` provides backward-compatibility shims |
+| **Models (6)** | `models/__init__.py`, `models/actions.py`, `models/audit.py`, `models/plan.py`, `models/remediation.py`, `models/telemetry.py` | Pydantic v2 `extra="forbid"`, `frozen=True` contracts |
+| **Guardrails (6)** | `guardrails/__init__.py`, `guardrails/engine.py`, `guardrails/iam_policy.py`, `guardrails/rollback.py`, `guardrails/signing.py`, `guardrails/simulation.py` | `guardrails/engine.py` supersedes Phase 2 draft aliases `risk_scorer.py` / `quarantine.py`; `guardrails/signing.py` handles HMAC + anti-replay |
+| **Heuristics (7)** | `heuristics/__init__.py`, `heuristics/blast_radius_rules.py`, `heuristics/catalog.py`, `heuristics/credential_stuffing_rules.py`, `heuristics/engine.py`, `heuristics/impossible_travel_rules.py`, `heuristics/privilege_escalation_rules.py` | Tier 3 100% offline deterministic SRE engine + `CatalogNotFoundError` |
+| **Reasoner (11)** | `reasoner/__init__.py`, `reasoner/cascade.py`, `reasoner/client.py`, `reasoner/ingestion.py`, `reasoner/memory.py`, `reasoner/openrouter.py`, `reasoner/prompt_compiler.py`, `reasoner/prompt_registry.py`, `reasoner/retry.py`, `reasoner/schema.py`, `reasoner/tracker.py` | Tier 1 Gemini 3.8 Flash High -> Tier 2 OpenRouter -> Tier 3 Heuristics |
+| **Ledger (4)** | `ledger/__init__.py`, `ledger/audit_logger.py`, `ledger/db.py`, `ledger/memory.py` | `ledger/db.py` supersedes Phase 2 draft alias `ledger/store.py` |
+| **MCP Transports (7)** | `mcp/__init__.py`, `mcp/auth.py`, `mcp/catalog.py`, `mcp/filters.py`, `mcp/protocol.py`, `mcp/sse.py`, `mcp/stdio.py` | `mcp/stdio.py` & `mcp/sse.py` supersede Phase 2 draft aliases `server_stdio.py` / `server_sse.py` |
+
+### 4.2 Six-Stage System Architecture Flow (`1a.–1f.`)
+
+1. **`1a.` Ingress & Transport Security:** Dual MCP transports (`mcp/stdio.py` JSON-RPC 2.0 and `mcp/sse.py` FastAPI + Starlette SSE) + Click CLI (`cli.py`) enforce 10MB dual-layer payload limits (HTTP 413 / `-32600`), constant-time `hmac.compare_digest()` auth (`mcp/auth.py`), and `?apiKey=***` log redaction (`mcp/filters.py`).
+2. **`1b.` Bounded Ingestion & Prompt Compilation:** `reasoner/ingestion.py` compacts telemetry to $< 4,000$ tokens per 50-resource batch; `reasoner/prompt_compiler.py` & `reasoner/prompt_registry.py` sanitize freeform fields, strip XML breakout tags, and enclose untrusted telemetry inside `<untrusted_telemetry_data>`.
+3. **`1c.` 3-Tier Resilient Reasoning Cascade:** `reasoner/cascade.py` orchestrates Primary Gemini (`reasoner/client.py` with `thinkingBudget=2048`, `maxOutputTokens=8192`, OpenAPI 3.0 `reasoner/schema.py`) -> Secondary OpenRouter (`reasoner/openrouter.py` with `<think>` stripping) -> Tertiary Deterministic Heuristics (`heuristics/engine.py`), protected by `reasoner/memory.py` (RAM ceiling watchdog) and `reasoner/tracker.py` (token/cost circuit breaker).
+4. **`1d.` Guardrail Engine & Deterministic Execution Overwriting:** `guardrails/engine.py` scores Safety Risk (`1–5`), enforces `ActionType` Enum & Break-Glass/CIDR protection, and `guardrails/rollback.py` + `guardrails/iam_policy.py` unconditionally overwrite `cli_command`, `iam_policy`, and `rollback` (discarding LLM-synthesized commands).
+5. **`1e.` Cryptographic Sealing & Dry-Run Simulation:** `guardrails/signing.py` seals canonical JSON (`sort_keys=True, separators=(',', ':'), ensure_ascii=False`) with SHA-256 `plan_digest`, HMAC-SHA256 `plan_signature`, and $\le 300\text{s}$ anti-replay TTL; `guardrails/simulation.py` validates signatures fail-closed before dry-run simulation.
+6. **`1f.` MVCC WAL Persistence & Observability:** `ledger/db.py` writes via per-operation `filelock.FileLock` offloaded with `asyncio.to_thread()` while reads bypass locks via SQLite WAL MVCC; `ledger/audit_logger.py` rotates daily JSONL logs (50MB/file, 30d/500MB retention); `observability.py` emits OpenTelemetry spans/metrics with clean `.shutdown()`.
+
+### 4.3 Safety Risk Scale (`1–5`), 8 Fail-Closed Quarantine Triggers & Rollback Matrix
+
+- **5-Level Safety Risk Scale (`1–5`):**
+  - **Level 1 (Low / Read-Only Observation):** Non-disruptive telemetry enrichment or read-only audit; no infrastructure mutation.
+  - **Level 2 (Low-Medium / Targeted Challenge):** Reversible user-level challenge (e.g., `ENFORCE_STEP_UP_MFA`); deterministic CLI rollback.
+  - **Level 3 (Medium-High / Credential or Session Containment):** Active session or key deactivation (`REVOKE_SESSION`, `ROTATE_API_KEY`); **mandatory** validated mitigation & rollback required ($\ge 3$ quarantine gate).
+  - **Level 4 (High / Identity or Workload Boundary):** Role boundary restriction or workload isolation (`QUARANTINE_IAM_ROLE`, `SUSPEND_SERVICE_ACCOUNT`, `ISOLATE_WORKLOAD`); **mandatory** least-privilege IAM/CLI rollback required.
+  - **Level 5 (Critical / Network Perimeter Blast Radius):** Network CIDR ingress/egress deny (`BLOCK_CIDR`); strict canonical CIDR normalization, prefix floor ($\ge /16$ IPv4, $\ge /48$ IPv6), and protected subnet checks.
+- **8 Fail-Closed Quarantine Triggers (`quarantined=True`):**
+  1. `INVALID_ACTION_PAYLOAD` (`guardrails/engine.py`) — Non-dict or malformed action payload.
+  2. `INVALID_ACTION_ENUM_TYPE` (`guardrails/engine.py`) — Action outside canonical 7-verb `ActionType` Literal Enum.
+  3. `INVALID_RESOURCE_IDENTIFIER` (`guardrails/engine.py`) — Target fails strict regex/ARN/CIDR/SA validation or contains wildcards/shell metacharacters.
+  4. `PROTECTED_BREAK_GLASS_IDENTITY` (`guardrails/engine.py`) — NFKC-normalized tag or `config/identity_catalog.json` lookup matches `role=break-glass-admin` or `tier=control-plane-root`.
+  5. `PROTECTED_INFRASTRUCTURE_SUBNET` (`guardrails/engine.py`) — `BLOCK_CIDR` targets RFC1918, CGNAT, loopback, multicast, IMDS (`169.254.0.0/16`, `fe80::/10`, `fc00::/7`), or overly broad prefix (`< /16` IPv4, `< /48` IPv6) without trusted break-glass approval.
+  6. `MISSING_MANDATORY_ROLLBACK` (`guardrails/engine.py`) — Safety Risk $\ge 3$ action lacks an explicit, validated rollback/mitigation.
+  7. `EXECUTION_SYNTHESIS_FAILED` (`guardrails/engine.py`) — Unexpected error during deterministic `synthesize_execution_payload()` execution.
+  8. `SIGNATURE_VERIFICATION_FAILED` (`guardrails/simulation.py`) — Missing, invalid, or expired HMAC-SHA256 signature during `simulate_remediation_plan(..., verify_signature=True)`.
+- **ITSM vs. Deterministic CLI Rollback Rules (`guardrails/rollback.py`):**
+  - **Human-Gated ITSM Security Tickets (ServiceNow JSON):** Enforced for `REVOKE_SESSION` and `ROTATE_API_KEY` (`CREATE_ITSM_REINSTATEMENT_TICKET`, `HUMAN_APPROVAL_REQUIRED`) to prevent automated re-activation of compromised sessions or API keys.
+  - **Deterministic CLI Reversal Commands (`shlex.quote()`-escaped):** Synthesized for `QUARANTINE_IAM_ROLE` (`aws iam delete-role-permissions-boundary`), `BLOCK_CIDR` (`aws ec2 delete-network-acl-entry`), `SUSPEND_SERVICE_ACCOUNT` (`gcloud iam service-accounts enable`), `ENFORCE_STEP_UP_MFA` (`aws cognito-idp admin-set-user-mfa-preference`), and `ISOLATE_WORKLOAD` (`aws ec2 modify-instance-attribute`).
+
+---
+
+## 4. On-Demand Read-Only Forensic Audit, Ambiguity & Gap Analysis Mode (`AUDIT ONLY` Trigger)
+
+When the user types **`"Run Read-Only Forensic Audit"`** (or invokes `AUDIT ONLY` mode) in any session, the AI agent MUST execute a strictly read-only 5-part diagnostic sweep with **`0` files modified**:
+1. **Tooling & Test Baseline:** Run `git status --short`, `ruff check src tests`, `mypy src`, and `pytest -q --tb=short --cov=src/secops_identity_sentinel --cov-fail-under=90` and report exact verbatim counts.
+2. **Doc-to-Test & Symbol Assertions:** Cross-check documented symbol names, CLI flags, quarantine triggers, and coverage/test counts against `src/` and `tests/`.
+3. **Dependency vs. Ghost-Tool Audit:** Verify every cited package against `pyproject.toml` and `requirements.lock`; flag any unverified external tool not labeled as optional/external infrastructure.
+4. **Architecture & Tier Extraction:** Verify 3-tier cascade wiring (`MultiModelCascadeRelay`), `GuardrailEngine` fail-closed invariants, and SQLite WAL (`FileLock` write-only + MVCC read-bypass) boundaries.
+5. **Gap & Ambiguity Report:** Emit a prioritized (`P0`–`P3`) findings summary without editing, creating, or deleting any file.

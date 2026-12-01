@@ -36,6 +36,18 @@
 > 1. **Universal Core Invariants (`[UNIVERSAL CORE]`):** Sections 3.3–3.7, 3.9–3.13, and Phases 5–12 define universal enterprise standards (cryptographic HMAC signing, anti-replay nonces, timing-safe auth, 10MB streaming body limits, SQLite WAL concurrency, UTF-8 I/O, LLM token cost circuit breakers, and OpenAPI 3.0 schema sanitization) that are 100% reusable across any domain (healthcare, finance, security, legal, or data platforms) and must remain intact.
 > 2. **Domain Reference Implementations (`[DOMAIN REFERENCE]`):** Sections 3.1, 3.2, 3.8, and Phases 2–4 use Autonomous SecOps & Identity Incident Response as the active reference domain implementation. When cloning this blueprint for other domains, engineers customize the domain configuration block, canonical `ActionType` Literal Enum, deterministic execution templates, and heuristic rules while preserving the underlying risk-scoring, quarantine, and execution-overwriting patterns.
 
+### Phase -1: Hard-Gated Interactive Architect PLAN Mode & Domain Bootstrapper (Mandatory First Action)
+
+Before creating any application code under `src/` or `tests/` on a new or cloned repository, the AI agent MUST enter **Interactive Architect PLAN Mode** and bootstrap the **5 foundational governance & specification artifacts**:
+
+1. **Master Agent Handbook (`GEMINI.md`, synchronized with `CLAUDE.md` & `.cursorrules`):** Populate `[PROJECT_CONFIGURATION]`, domain `ActionType` Literal Enum, deterministic execution/rollback templates, and non-negotiable security invariants.
+2. **Living Engineering Plan (`Enterprise_Blueprint.md`):** Establish the phase-by-phase production checklist, Architectural Tenets (DoD), and verification commands.
+3. **Single-Read Repository Index (`PROJECT_MAP.md`):** Map every planned directory, source module, test file, and governance document in a compact (~50–80 line) table.
+4. **Centralized Modular Prompt Registry (`modular_prompt.md`):** Register master system directives and domain prompt modules (`prompts/modules/`).
+5. **Core Specification Suite (`docs/URD.md`, `docs/PRD.md`, `docs/TRD.md`, `docs/ARCHITECTURE.md`):** Define personas, functional/technical contracts, mathematical formulas, and C4/sequence boundaries.
+
+- **Hard `"APPROVED"` Stop Gate:** After presenting the proposed domain architecture, `[PROJECT_CONFIGURATION]`, and the 5 foundational artifacts in PLAN mode, the agent **MUST explicitly halt and wait for the human engineer to reply `"APPROVED"`** before writing any file under `src/` or `tests/`. Proceeding to implementation without explicit `"APPROVED"` confirmation is strictly forbidden.
+
 ---
 
 ## 1. Role & Engineering Standard
@@ -50,7 +62,10 @@ You are acting as a **Principal AI Systems Architect, Lead SRE, and Staff Securi
   - **No Self-Mocking:** Mocks/stubs are permitted only for external network boundaries (e.g., Gemini/OpenRouter HTTP calls); mocking the internal function or guardrail under test is strictly forbidden.
   - **Verbatim Proof Required:** Never fabricate or summarize test results. Every task completion report must include the exact verbatim terminal output line from `pytest` showing passed/failed test counts and code coverage percentage.
 - **Cross-Platform UTF-8 File I/O Invariant:** All file reading, writing, logging, schema loading, and subprocess text decoding must explicitly specify `encoding="utf-8"` (e.g., `Path.read_text(encoding="utf-8")`, `Path.write_text(..., encoding="utf-8")`, `open(..., encoding="utf-8")`). Omitting explicit encoding or relying on OS platform defaults (such as Windows `cp1252`) is strictly forbidden to guarantee complete cross-platform portability without `UnicodeDecodeError` or `UnicodeEncodeError` across Windows, macOS, Linux, and Docker environments.
-- **Post-Build Cross-Document Alignment Gate:** Before tagging a release or closing the final phase (e.g., Phase 12), the agent must audit and synchronize all Markdown files (`README.md` with clear document role descriptions and verified relative links, `docs/ARCHITECTURE.md`, `docs/TRD.md`, `docs/PRD.md`, `docs/URD.md`, `modular_prompt.md`, `PROJECT_MAP.md`, and `Blueprint_*.md`) against the shipped codebase, schemas, CLI commands, and verified test/coverage metrics with zero dead links and zero `"TBD"` / `"Planned"` placeholders.
+- **Post-Build Cross-Document Alignment Gate:** Before tagging a release or closing the final phase (e.g., Phase 12 / Phase 13), the agent must audit and synchronize all Markdown files (`README.md`, `CHEATSHEET.md`, `docs/MANUAL_TESTING_GUIDE.md`, `docs/ARCHITECTURE.md`, `docs/TRD.md`, `docs/PRD.md`, `docs/URD.md`, `modular_prompt.md`, `PROJECT_MAP.md`, `docs/AUDIT_REMEDIATION_LOG.md`, and `Blueprint_*.md`) against the shipped codebase, schemas, CLI commands, and verified test/coverage metrics with zero dead links and zero `"TBD"` / `"Planned"` placeholders:
+  - **`README.md` (`README_TEMPLATE.md` `v1.3.1` Standard):** Must include a top-level plain-English **"What This Project Does & Why It Matters"** section + Enterprise Use Cases table, an **Annotated Repository Structure**, sequential `0., 1., 2., 3...` Mermaid diagrams (`1a.–1f.` covering System Architecture, 3-Tier Cascade, Guardrail & Signing Pipeline, Dual-Transport MCP, SQLite WAL MVCC, and CI/CD & Container Lifecycle), strict **Traffic-Light Semantic Color-Harmony Guardrail** (`#1b5e20` Green, `#b26a00` Amber/Yellow, `#c62828` Red, `#4a0007` Quarantine; or `#1b5e20` / `#0d47a1` / `#e65100` / `#b71c1c` for numeric/policy tiers), and a verified `pyproject.toml` dependency inventory (clearly labeling external sidecars/future scaling such as `Litestream`, `Prometheus`, `PostgreSQL`, `Redis` as optional external infrastructure, never as `pyproject.toml` dependencies).
+  - **`CHEATSHEET.md`:** Must include an executive screen-share hook, verified module/symbol reference table, architectural trade-off defenses, and **12 Principal AI Architect & SecOps Q&As**.
+  - **`docs/MANUAL_TESTING_GUIDE.md`:** Must provide copy-pasteable **PowerShell & Bash** commands along with concrete sample JSON test payloads, expected outputs, and CI-safe placeholder secrets (`local-demo-key` / `local-demo-secret`).
 
 ---
 
@@ -221,9 +236,9 @@ Before any code changes are signed off for production, the repository must under
 
 When resolving requirements, architectural decisions, or ambiguity, adhere to this strict order of precedence:
 
-1. `GEMINI.md` (Universal Master Handbook: Invariants, security rules, and coding standards)
+1. `GEMINI.md` (Universal Master Handbook: Invariants, security rules, and coding standards — synchronized with `CLAUDE.md` & `.cursorrules`)
 2. `Enterprise_Blueprint.md` (Master engineering backlog and phase-by-phase roadmap)
-3. Master Repository Navigation & Blueprint Audit Logs (`README.md`, `PROJECT_MAP.md`, `Blueprint_Debug_Log.md`)
+3. Master Repository Navigation & Executive Playbooks (`README.md` [`README_TEMPLATE.md` `v1.3.1`], `PROJECT_MAP.md`, `CHEATSHEET.md`, `docs/MANUAL_TESTING_GUIDE.md`, `Blueprint_Debug_Log.md`, `docs/AUDIT_REMEDIATION_LOG.md`)
 4. `modular_prompt.md` (Centralized modular prompt registry and PromptOps catalog)
 5. `docs/TRD.md` (Technical Requirements: exact schemas, state channels, cryptographic formulas, MCP contracts)
 6. `docs/PRD.md` (Product Requirements: functional capabilities, metrics, NFRs)
@@ -244,7 +259,8 @@ When resolving requirements, architectural decisions, or ambiguity, adhere to th
   3. `pytest -v --cov=src/secops_identity_sentinel --cov-fail-under=90` passes at 100% (applicable once test suite is active; during Phase 0 documentation only Markdown link integrity and file verification apply).
   4. **CI/CD Gate:** For Phases 0–6 (prior to Phase 7.2), passing local `ruff`, `mypy`, and `pytest` checks satisfies the CI gate. Once Phase 7.2 is complete, remote GitHub Actions CI/CD workflows must also cover the module and pass cleanly before advancing to the next task.
 - **Anti-Test-Cheating & Verifiable Proof Gate:** Before marking any task complete (`[x]`), the agent must provide verbatim terminal proof of passing tests and coverage ($\ge 90\%$). Tampering with test files, assertions, coverage thresholds, or adding `@pytest.mark.skip` / `xfail` to force a passing status is strictly forbidden and constitutes an immediate integrity violation. Mocks are restricted solely to external network boundaries; internal logic and guardrails must never be self-mocked.
-- **Anti-Context-Rot Session Rotation Protocol:** Limit each AI session to **1–2 cohesive phases (or 3–5 tightly coupled tasks)** per session. At the end of each phase batch, the agent must mark tasks `[x]` in `Enterprise_Blueprint.md`, update `PROJECT_MAP.md`, commit/push to Git, emit a compact **5-line Session Handover Block**:
+- **4-Line Pre-Flight Invariant Echo:** Every phase execution or audit/remediation session must begin with a concise 4-line Pre-Flight Invariant Echo confirming: (1) Scope & untouched-path boundaries, (2) Target repository & commit SHA, (3) Preservation of existing `[x]` checkboxes & audit records, and (4) UTF-8 file I/O + verification gate enforcement.
+- **Anti-Context-Rot Session Rotation Protocol:** Limit each AI session to **1–2 cohesive phases (or 3–5 tightly coupled tasks)** per session. At the end of each phase batch, the agent must mark tasks `[x]` in `Enterprise_Blueprint.md`, update `PROJECT_MAP.md`, record token/cost metrics in **Section 3 of `docs/AUDIT_REMEDIATION_LOG.md`** (FinOps Token & Cost Ledger with `Cumulative Total` row), commit/push to Git, emit a compact **5-line Session Handover Block**, and provide a copy-pasteable **5-Part Fresh-Session Handoff Prompt**:
   ```markdown
   ### SESSION HANDOVER BLOCK
   1. Completed Phase: Phase X.Y (<title>)
@@ -253,7 +269,15 @@ When resolving requirements, architectural decisions, or ambiguity, adhere to th
   4. Next Target Phase: Phase Z.W (<title>)
   5. Exact Files to Read Next: <file1>, <file2>, <file3>
   ```
-  After emitting the handover block, the agent must **explicitly halt and instruct the human engineer to start a fresh AI session** before continuing. This prevents context-window saturation, reasoning degradation, foot-dragging, and hallucination.
+  ```text
+  # 5-PART FRESH-SESSION HANDOFF PROMPT
+  1. Role & Standard: Act as Principal AI Systems Architect & Lead SRE following GEMINI.md (v1.3.1), CLAUDE.md, and .cursorrules.
+  2. Context Anchor: Read PROJECT_MAP.md, Enterprise_Blueprint.md, and docs/AUDIT_REMEDIATION_LOG.md first.
+  3. Current State: Completed <Phase X.Y> at commit <commit-sha> (<N> passed, <pct>% coverage).
+  4. Next Assignment: Execute <Phase Z.W> (<title>) touching only <scoped files>.
+  5. Verification & Stop Gate: Run the Single Quiet Verification Chain, update FinOps Ledger in docs/AUDIT_REMEDIATION_LOG.md, and halt with a new Handover Block.
+  ```
+  After emitting the handover block and handoff prompt, the agent must **explicitly halt and instruct the human engineer to start a fresh AI session** before continuing. This prevents context-window saturation, reasoning degradation, foot-dragging, and hallucination.
 - **Resumable Recovery Protocol (`git status --short`):** When resuming an interrupted turn or launching a fresh session, always execute `git status --short` first and inspect only modified or untracked files on disk before acting. Never blindly re-implement, rewrite, or overwrite completed modules.
 - **Single Quiet Verification Chain:** For local and CI validation sweeps, standardize on the quiet verification chain to maximize output density and prevent terminal truncation:
   ```bash
@@ -265,3 +289,14 @@ When resolving requirements, architectural decisions, or ambiguity, adhere to th
   3. *Stable CPython CI Matrix:* Run primary production tests against stable CPython (e.g. `"3.13"`) as blocking gates; experimental or bleeding-edge runtimes (e.g. `"3.14"`) must set `continue-on-error: true` until upstream wheel ecosystems stabilize.
 - **Deterministic Build Prompt Playbook (`BUILD_PROMPTS.md`):** To enable 100% reproducible, hallucination-free greenfield builds or audits of the repository in fresh AI sessions, the repository maintains `BUILD_PROMPTS.md` at root. It contains 12 self-contained, phase-by-phase engineering prompts (`BUILD-PROMPT-01` through `BUILD-PROMPT-12`) mapping 1:1 to Phases 1–12 of `Enterprise_Blueprint.md`. Each prompt specifies exact files to read, files to create/modify, non-negotiable invariants, quiet verification chains, and session handover blocks.
 - **3-Strike Anti-Looping Circuit Breaker:** If a `ruff`, `mypy`, `pytest`, or build command fails **3 consecutive times** on the same module or error, the AI agent MUST immediately halt execution rather than looping indefinitely. It must log the exact error trace, root cause analysis, and attempted fixes in `Blueprint_Debug_Log.md` (under Section 2) and escalate to the human engineer for guidance.
+
+---
+
+## 4. On-Demand Read-Only Forensic Audit, Ambiguity & Gap Analysis Mode (`AUDIT ONLY` Trigger)
+
+When the user types **`"Run Read-Only Forensic Audit"`** (or invokes `AUDIT ONLY` mode) in any session, the AI agent MUST execute a strictly read-only 5-part diagnostic sweep with **`0` files modified**:
+1. **Tooling & Test Baseline:** Run `git status --short`, `ruff check src tests`, `mypy src`, and `pytest -q --tb=short --cov=src/secops_identity_sentinel --cov-fail-under=90` and report exact verbatim counts.
+2. **Doc-to-Test & Symbol Assertions:** Cross-check documented symbol names, CLI flags, quarantine triggers, and coverage/test counts against `src/` and `tests/`.
+3. **Dependency vs. Ghost-Tool Audit:** Verify every cited package against `pyproject.toml` and `requirements.lock`; flag any unverified external tool not labeled as optional/external infrastructure.
+4. **Architecture & Tier Extraction:** Verify 3-tier cascade wiring (`MultiModelCascadeRelay`), `GuardrailEngine` fail-closed invariants, and SQLite WAL (`FileLock` write-only + MVCC read-bypass) boundaries.
+5. **Gap & Ambiguity Report:** Emit a prioritized (`P0`–`P3`) findings summary without editing, creating, or deleting any file.
