@@ -164,9 +164,7 @@ class Settings(BaseSettings):
 
             # Validate MCP API Key unconditionally in production (fail-closed)
             mcp_lower = self.mcp_api_key.lower()
-            if not self.mcp_api_key.strip() or any(
-                m in mcp_lower for m in insecure_secret_markers
-            ):
+            if not self.mcp_api_key.strip() or any(m in mcp_lower for m in insecure_secret_markers):
                 raise RuntimeError(
                     "Production security violation: MCP_API_KEY must be configured "
                     "with a strong API key in production."

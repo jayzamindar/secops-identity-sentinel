@@ -58,9 +58,7 @@ def main() -> None:
     default="table",
     help="Output formatting style.",
 )
-def audit(
-    telemetry_file: str | None, dry_run: bool, offline: bool, output_format: str
-) -> None:
+def audit(telemetry_file: str | None, dry_run: bool, offline: bool, output_format: str) -> None:
     """
     Execute batch incident triage and containment simulation.
     """

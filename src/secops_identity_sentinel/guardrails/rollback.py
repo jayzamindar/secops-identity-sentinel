@@ -128,9 +128,7 @@ def validate_target_resource(action_type: str, target_resource: str) -> str:
                 f"Invalid API key identifier length ({len(target)}) for '{target}'"
             )
         if not SAFE_RESOURCE_ID_PATTERN.match(target):
-            raise InvalidResourceIdentifierError(
-                f"Invalid API key identifier format '{target}'"
-            )
+            raise InvalidResourceIdentifierError(f"Invalid API key identifier format '{target}'")
         return target
 
     if not SAFE_RESOURCE_ID_PATTERN.match(target):
